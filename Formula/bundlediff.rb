@@ -5,22 +5,28 @@ class Bundlediff < Formula
   version "0.1.0"
   sha256 "a571be83c621f3575da83da45f0d83ba63a5efb55deb1862f7ec899e167cb9cc"
   license "MIT"
+  revision 1
 
   depends_on "go" => :build
 
   deny_network_access!
 
-  def fetch
-    cd "go" do
-      system "go", "mod", "download"
-    end
+  resource "x-text" do
+    # golang.org/x/text v0.44.0, as required by the upstream go.mod.
+    url "https://github.com/golang/text/archive/6070ac32abcdd1670599eeb3ee4d513c8184a513.tar.gz"
+    sha256 "7c421c0bf6fa43e27c6b553313ed194808af302954e4f8d22a4169d36d0e5e78"
   end
 
   def install
+    resource("x-text").stage buildpath/"x-text"
+    ENV["GOPROXY"] = "off"
+
     cd "go" do
+      system "go", "mod", "edit", "-replace=golang.org/x/text=../x-text"
       system "go", "build", *std_go_args(output: bin/"bundlediff", ldflags: "-X main.version=#{version}"),
                              "./cmd/bundlediff"
     end
+    pkgshare.install buildpath/"x-text/LICENSE" => "LICENSE.golang-x-text"
   end
 
   test do
