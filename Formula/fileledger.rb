@@ -30,7 +30,7 @@ class Fileledger < Formula
                     "sha256" => "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb" }], manifest["files"]
     assert_equal "Verified 1 files.", shell_output("#{bin}/fileledger check delivery manifest.json").strip
 
-    (testpath/"delivery/report.txt").write("b")
+    File.write(testpath/"delivery/report.txt", "b")
     report = JSON.parse(shell_output("#{bin}/fileledger check delivery manifest.json --json", 1))
     assert_equal({ "missing" => [], "extra" => [], "modified" => ["report.txt"] }, report)
   end

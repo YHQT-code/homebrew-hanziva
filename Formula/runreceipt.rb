@@ -26,7 +26,7 @@ class Runreceipt < Formula
     assert_equal "payload\n", (testpath/"output.txt").read
 
     assert_match "verified: receipt.json", shell_output("#{bin}/runreceipt verify --receipt receipt.json")
-    (testpath/"output.txt").write("PAYLOAD\n")
+    File.write(testpath/"output.txt", "PAYLOAD\n")
     assert_match "output changed: output.txt", shell_output("#{bin}/runreceipt verify --receipt receipt.json", 1)
   end
 end
