@@ -1,0 +1,42 @@
+name: Verify FileLedger and RunReceipt installation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ENV_HINTS: "1"
+    steps:
+      - name: Install and test both public formulas
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew --version
+          uname -sm
+          brew install yhqt-code/hanziva/fileledger yhqt-code/hanziva/runreceipt
+
+          for app in fileledger runreceipt; do
+            formula="yhqt-code/hanziva/$app"
+            brew test "$formula"
+            "$(brew --prefix "$formula")/bin/$app" --help
+            brew info --json=v2 "$formula" | jq -e --arg app "$app" '
+              .formulae | length == 1 and .[0].name == $app and
+              .[0].versions.stable == "0.1.0" and
+              any(.[0].installed[]; .version == "0.1.0")
+            '
+          done
